@@ -276,10 +276,21 @@ class GrepToolInvocation extends BaseToolInvocation<
       let llmContent = `Found ${matchCount} ${matchTerm} for pattern "${this.params.pattern}" ${searchLocationDescription}${this.params.include ? ` (filter: "${this.params.include}")` : ''}${wasTruncated ? ` (results limited to ${totalMaxMatches} matches for performance)` : ''}:\n---\n`;
 
       for (const filePath in matchesByFile) {
-        llmContent += `File: ${filePath}\n`;
-        matchesByFile[filePath].forEach((match) => {
-          const trimmedLine = match.line.trim();
-          llmContent += `L${match.lineNumber}: ${trimmedLine}\n`;
+        const fileMatches = matchesByFile[filePath];
+        const matchLines = fileMatches.map((m) => m.lineNumber).join(', ');
+
+        llmContent += `File: ${filePath} (Matches at L${matchLines})\n`;
+
+        let lastLineNumber = -1;
+        fileMatches.forEach((match) => {
+          if (
+            lastLineNumber !== -1 &&
+            match.lineNumber !== lastLineNumber + 1
+          ) {
+            llmContent += '...\n';
+          }
+          llmContent += `${match.line.trimEnd()}\n`;
+          lastLineNumber = match.lineNumber;
         });
         llmContent += '---\n';
       }

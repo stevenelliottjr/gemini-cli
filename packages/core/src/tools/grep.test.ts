@@ -151,12 +151,12 @@ describe('GrepTool', () => {
         'Found 3 matches for pattern "world" in the workspace directory',
       );
       expect(result.llmContent).toContain('File: fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
-      expect(result.llmContent).toContain('L2: second line with world');
+      expect(result.llmContent).toContain('hello world');
+      expect(result.llmContent).toContain('second line with world');
       expect(result.llmContent).toContain(
         `File: ${path.join('sub', 'fileC.txt')}`,
       );
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
       expect(result.returnDisplay).toBe('Found 3 matches');
     }, 30000);
 
@@ -166,7 +166,7 @@ describe('GrepTool', () => {
       const invocation = grepTool.build(params);
       const result = await invocation.execute(abortSignal);
       expect(result.llmContent).toContain('File: ..env');
-      expect(result.llmContent).toContain('L1: world in ..env');
+      expect(result.llmContent).toContain('world in ..env');
     });
 
     it('should ignore system grep output that escapes base path', async () => {
@@ -185,7 +185,7 @@ describe('GrepTool', () => {
 
       const result = await invocation.execute(abortSignal);
       expect(result.llmContent).toContain('File: ..env');
-      expect(result.llmContent).toContain('L1: hello');
+      expect(result.llmContent).toContain('hello');
       expect(result.llmContent).not.toContain('secret.txt');
     });
 
@@ -197,7 +197,7 @@ describe('GrepTool', () => {
         'Found 1 match for pattern "world" in path "sub"',
       );
       expect(result.llmContent).toContain('File: fileC.txt'); // Path relative to 'sub'
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
       expect(result.returnDisplay).toBe('Found 1 match');
     }, 30000);
 
@@ -209,9 +209,7 @@ describe('GrepTool', () => {
         'Found 1 match for pattern "hello" in the workspace directory (filter: "*.js"):',
       );
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain(
-        'L2: function baz() { return "hello"; }',
-      );
+      expect(result.llmContent).toContain('function baz() { return "hello"; }');
       expect(result.returnDisplay).toBe('Found 1 match');
     }, 30000);
 
@@ -231,7 +229,7 @@ describe('GrepTool', () => {
         'Found 1 match for pattern "hello" in path "sub" (filter: "*.js")',
       );
       expect(result.llmContent).toContain('File: another.js');
-      expect(result.llmContent).toContain('L1: const greeting = "hello";');
+      expect(result.llmContent).toContain('const greeting = "hello";');
       expect(result.returnDisplay).toBe('Found 1 match');
     }, 30000);
 
@@ -253,7 +251,7 @@ describe('GrepTool', () => {
         'Found 1 match for pattern "foo.*bar" in the workspace directory:',
       );
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain('L1: const foo = "bar";');
+      expect(result.llmContent).toContain('const foo = "bar";');
     }, 30000);
 
     it('should be case-insensitive by default (JS fallback)', async () => {
@@ -264,11 +262,9 @@ describe('GrepTool', () => {
         'Found 2 matches for pattern "HELLO" in the workspace directory:',
       );
       expect(result.llmContent).toContain('File: fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
+      expect(result.llmContent).toContain('hello world');
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain(
-        'L2: function baz() { return "hello"; }',
-      );
+      expect(result.llmContent).toContain('function baz() { return "hello"; }');
     }, 30000);
 
     it('should throw an error if params are invalid', async () => {
@@ -328,21 +324,21 @@ describe('GrepTool', () => {
 
       // Matches from first directory
       expect(result.llmContent).toContain('fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
-      expect(result.llmContent).toContain('L2: second line with world');
+      expect(result.llmContent).toContain('hello world');
+      expect(result.llmContent).toContain('second line with world');
       expect(result.llmContent).toContain('fileC.txt');
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
 
       // Matches from second directory (with directory name prefix)
       const secondDirName = path.basename(secondDir);
       expect(result.llmContent).toContain(
         `File: ${path.join(secondDirName, 'other.txt')}`,
       );
-      expect(result.llmContent).toContain('L2: world in second');
+      expect(result.llmContent).toContain('world in second');
       expect(result.llmContent).toContain(
         `File: ${path.join(secondDirName, 'another.js')}`,
       );
-      expect(result.llmContent).toContain('L1: function world()');
+      expect(result.llmContent).toContain('function world()');
 
       // Clean up
       await fs.rm(secondDir, { recursive: true, force: true });
@@ -384,7 +380,7 @@ describe('GrepTool', () => {
         'Found 1 match for pattern "world" in path "sub"',
       );
       expect(result.llmContent).toContain('File: fileC.txt');
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
 
       // Should not contain matches from second directory
       expect(result.llmContent).not.toContain('test.txt');

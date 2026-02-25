@@ -395,12 +395,12 @@ describe('RipGrepTool', () => {
         'Found 3 matches for pattern "world" in path "."',
       );
       expect(result.llmContent).toContain('File: fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
-      expect(result.llmContent).toContain('L2: second line with world');
+      expect(result.llmContent).toContain('hello world');
+      expect(result.llmContent).toContain('second line with world');
       expect(result.llmContent).toContain(
         `File: ${path.join('sub', 'fileC.txt')}`,
       );
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
       expect(result.returnDisplay).toBe('Found 3 matches');
     });
 
@@ -434,7 +434,7 @@ describe('RipGrepTool', () => {
       const invocation = grepTool.build(params);
       const result = await invocation.execute(abortSignal);
       expect(result.llmContent).toContain('File: ..env');
-      expect(result.llmContent).toContain('L1: world in ..env');
+      expect(result.llmContent).toContain('world in ..env');
       expect(result.llmContent).not.toContain('secret.txt');
     });
 
@@ -462,7 +462,7 @@ describe('RipGrepTool', () => {
         'Found 1 match for pattern "world" in path "sub"',
       );
       expect(result.llmContent).toContain('File: fileC.txt'); // Path relative to 'sub'
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
       expect(result.returnDisplay).toBe('Found 1 match');
     });
 
@@ -490,9 +490,7 @@ describe('RipGrepTool', () => {
         'Found 1 match for pattern "hello" in path "." (filter: "*.js"):',
       );
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain(
-        'L2: function baz() { return "hello"; }',
-      );
+      expect(result.llmContent).toContain('function baz() { return "hello"; }');
       expect(result.returnDisplay).toBe('Found 1 match');
     });
 
@@ -529,7 +527,7 @@ describe('RipGrepTool', () => {
         'Found 1 match for pattern "hello" in path "sub" (filter: "*.js")',
       );
       expect(result.llmContent).toContain('File: another.js');
-      expect(result.llmContent).toContain('L1: const greeting = "hello";');
+      expect(result.llmContent).toContain('const greeting = "hello";');
       expect(result.returnDisplay).toBe('Found 1 match');
     });
 
@@ -676,7 +674,7 @@ describe('RipGrepTool', () => {
         'Found 1 match for pattern "foo.*bar" in path ".":',
       );
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain('L1: const foo = "bar";');
+      expect(result.llmContent).toContain('const foo = "bar";');
     });
 
     it('should be case-insensitive by default (JS fallback)', async () => {
@@ -713,11 +711,9 @@ describe('RipGrepTool', () => {
         'Found 2 matches for pattern "HELLO" in path ".":',
       );
       expect(result.llmContent).toContain('File: fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
+      expect(result.llmContent).toContain('hello world');
       expect(result.llmContent).toContain('File: fileB.js');
-      expect(result.llmContent).toContain(
-        'L2: function baz() { return "hello"; }',
-      );
+      expect(result.llmContent).toContain('function baz() { return "hello"; }');
     });
 
     it('should throw an error if params are invalid', async () => {
@@ -816,10 +812,10 @@ describe('RipGrepTool', () => {
 
       // Matches from first directory
       expect(result.llmContent).toContain('fileA.txt');
-      expect(result.llmContent).toContain('L1: hello world');
-      expect(result.llmContent).toContain('L2: second line with world');
+      expect(result.llmContent).toContain('hello world');
+      expect(result.llmContent).toContain('second line with world');
       expect(result.llmContent).toContain('fileC.txt');
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
 
       // Should NOT find matches from second directory
       expect(result.llmContent).not.toContain('other.txt');
@@ -882,7 +878,7 @@ describe('RipGrepTool', () => {
         'Found 1 match for pattern "world" in path "sub"',
       );
       expect(result.llmContent).toContain('File: fileC.txt');
-      expect(result.llmContent).toContain('L1: another world in sub dir');
+      expect(result.llmContent).toContain('another world in sub dir');
 
       // Should not contain matches from second directory
       expect(result.llmContent).not.toContain('test.txt');
@@ -1243,7 +1239,7 @@ describe('RipGrepTool', () => {
         expect.anything(),
       );
       expect(result.llmContent).toContain('Found 1 match for pattern "HELLO"');
-      expect(result.llmContent).toContain('L1: hello world');
+      expect(result.llmContent).toContain('hello world');
 
       // Case-sensitive search
       mockSpawn.mockImplementationOnce(
@@ -1269,7 +1265,7 @@ describe('RipGrepTool', () => {
         expect.anything(),
       );
       expect(result.llmContent).toContain('Found 1 match for pattern "HELLO"');
-      expect(result.llmContent).toContain('L1: HELLO world');
+      expect(result.llmContent).toContain('HELLO world');
     });
 
     it.each([
@@ -1342,7 +1338,7 @@ describe('RipGrepTool', () => {
       );
       expect(result.llmContent).toContain('Found 1 match for pattern "secret"');
       expect(result.llmContent).toContain('File: ignored.log');
-      expect(result.llmContent).toContain('L1: secret log entry');
+      expect(result.llmContent).toContain('secret log entry');
     });
 
     it('should add .geminiignore when enabled and patterns exist', async () => {
@@ -1469,7 +1465,7 @@ describe('RipGrepTool', () => {
       );
       expect(result.llmContent).toContain('Found 1 match for pattern "world"');
       expect(result.llmContent).toContain('File: fileA.txt');
-      expect(result.llmContent).toContain('L2: second line with world');
+      expect(result.llmContent).toContain('second line with world');
       // Note: Ripgrep JSON output for context lines doesn't include line numbers for context lines directly
       // The current parsing only extracts the matched line, so we only assert on that.
     });
