@@ -24,10 +24,11 @@ import {
 } from '../utils/ignorePatterns.js';
 import { GeminiIgnoreParser } from '../utils/geminiIgnoreParser.js';
 import { execStreaming } from '../utils/shell-utils.js';
+import { truncateLine } from '../utils/textUtils.js';
+import { DEFAULT_MAX_LINE_LENGTH } from '../utils/constants.js';
 import {
   DEFAULT_TOTAL_MAX_MATCHES,
   DEFAULT_SEARCH_TIMEOUT_MS,
-  DEFAULT_MAX_LINE_LENGTH,
 } from './constants.js';
 
 function getRgCandidateFilenames(): readonly string[] {
@@ -439,37 +440,20 @@ class GrepToolInvocation extends BaseToolInvocation<
           const relativeFilePath = path.relative(basePath, absoluteFilePath);
 
           let lineText = match.lines.text.trimEnd();
-          const originalLength = lineText.length;
 
-          if (originalLength > DEFAULT_MAX_LINE_LENGTH) {
-            if (match.submatches && match.submatches.length > 0) {
-              const submatch = match.submatches[0];
-              const matchCenter = Math.floor(
-                (submatch.start + submatch.end) / 2,
-              );
-              const halfLength = Math.floor(DEFAULT_MAX_LINE_LENGTH / 2);
-              let start = Math.max(0, matchCenter - halfLength);
-              let end = start + DEFAULT_MAX_LINE_LENGTH;
+          if (lineText.length > DEFAULT_MAX_LINE_LENGTH) {
+            const centerIndex =
+              match.submatches && match.submatches.length > 0
+                ? Math.floor(
+                    (match.submatches[0].start + match.submatches[0].end) / 2,
+                  )
+                : undefined;
 
-              if (end > lineText.length) {
-                end = lineText.length;
-                start = Math.max(0, end - DEFAULT_MAX_LINE_LENGTH);
-              }
-
-              const prefix =
-                start > 0
-                  ? `[Truncated: showing characters ${start} to ${end} of ${originalLength}] ... `
-                  : '';
-              const suffix =
-                end < lineText.length
-                  ? ` ... [Truncated: showing characters ${start} to ${end} of ${originalLength}]`
-                  : '';
-              lineText = prefix + lineText.substring(start, end) + suffix;
-            } else {
-              lineText =
-                lineText.substring(0, DEFAULT_MAX_LINE_LENGTH) +
-                ` [Truncated to ${DEFAULT_MAX_LINE_LENGTH} characters (total length: ${originalLength})]`;
-            }
+            lineText = truncateLine(lineText, {
+              maxLength: DEFAULT_MAX_LINE_LENGTH,
+              centerIndex,
+              includeStats: true,
+            });
           }
 
           return {

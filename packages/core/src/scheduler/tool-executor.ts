@@ -7,16 +7,22 @@
 import type {
   ToolCallRequestInfo,
   ToolCallResponseInfo,
-  ToolResult,
-  Config,
-  AnsiOutput,
-} from '../index.js';
-import {
-  ToolErrorType,
-  ToolOutputTruncatedEvent,
-  logToolOutputTruncated,
-  runInDevTraceSpan,
-} from '../index.js';
+  ExecutingToolCall,
+  ToolCall,
+  ErroredToolCall,
+  SuccessfulToolCall,
+  CancelledToolCall,
+  CompletedToolCall,
+} from './types.js';
+import type { ToolResult } from '../tools/tools.js';
+import type { Config } from '../config/config.js';
+import type { AnsiOutput } from '../utils/terminalSerializer.js';
+import { ToolErrorType } from '../tools/tool-error.js';
+import { logToolOutputTruncated } from '../telemetry/loggers.js';
+import { ToolOutputTruncatedEvent } from '../telemetry/types.js';
+import { runInDevTraceSpan } from '../telemetry/trace.js';
+import { truncateLongLines } from '../utils/textUtils.js';
+import { DEFAULT_MAX_LINE_LENGTH } from '../utils/constants.js';
 import { SHELL_TOOL_NAME } from '../tools/tool-names.js';
 import { ShellToolInvocation } from '../tools/shell.js';
 import { executeToolWithHooks } from '../core/coreToolHookTriggers.js';
@@ -25,14 +31,6 @@ import {
   formatTruncatedToolOutput,
 } from '../utils/fileUtils.js';
 import { convertToFunctionResponse } from '../utils/generateContentResponseUtilities.js';
-import type {
-  CompletedToolCall,
-  ToolCall,
-  ExecutingToolCall,
-  ErroredToolCall,
-  SuccessfulToolCall,
-  CancelledToolCall,
-} from './types.js';
 
 export interface ToolExecutionContext {
   call: ToolCall;
@@ -198,6 +196,10 @@ export class ToolExecutor {
     let outputFile: string | undefined;
     const toolName = call.request.name;
     const callId = call.request.callId;
+
+    if (typeof content === 'string') {
+      content = truncateLongLines(content, DEFAULT_MAX_LINE_LENGTH);
+    }
 
     if (
       typeof content === 'string' &&

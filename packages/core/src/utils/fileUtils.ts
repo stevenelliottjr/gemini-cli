@@ -15,6 +15,7 @@ import { ToolErrorType } from '../tools/tool-error.js';
 import { BINARY_EXTENSIONS } from './ignorePatterns.js';
 import { createRequire as createModuleRequire } from 'node:module';
 import { debugLogger } from './debugLogger.js';
+import { DEFAULT_MAX_LINE_LENGTH } from './constants.js';
 
 const requireModule = createModuleRequire(import.meta.url);
 
@@ -54,7 +55,6 @@ export async function loadWasmBinary(
 
 // Constants for text file processing
 const DEFAULT_MAX_LINES_TEXT_FILE = 2000;
-const MAX_LINE_LENGTH_TEXT_FILE = 2000;
 
 // Default values for encoding and separator format
 export const DEFAULT_ENCODING: BufferEncoding = 'utf-8';
@@ -432,10 +432,10 @@ export async function processSingleFileContent(
 
         let linesWereTruncatedInLength = false;
         const formattedLines = selectedLines.map((line) => {
-          if (line.length > MAX_LINE_LENGTH_TEXT_FILE) {
+          if (line.length > DEFAULT_MAX_LINE_LENGTH) {
             linesWereTruncatedInLength = true;
             return (
-              line.substring(0, MAX_LINE_LENGTH_TEXT_FILE) + '... [truncated]'
+              line.substring(0, DEFAULT_MAX_LINE_LENGTH) + '... [truncated]'
             );
           }
           return line;
@@ -516,7 +516,6 @@ export async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-const MAX_TRUNCATED_LINE_WIDTH = 1000;
 const MAX_TRUNCATED_CHARS = 4000;
 
 /**
@@ -535,10 +534,10 @@ export function formatTruncatedToolOutput(
     const lastLines = physicalLines.slice(-truncateLines);
     let someLinesTruncatedInWidth = false;
     const processedLines = lastLines.map((line) => {
-      if (line.length > MAX_TRUNCATED_LINE_WIDTH) {
+      if (line.length > DEFAULT_MAX_LINE_LENGTH) {
         someLinesTruncatedInWidth = true;
         return (
-          line.substring(0, MAX_TRUNCATED_LINE_WIDTH) +
+          line.substring(0, DEFAULT_MAX_LINE_LENGTH) +
           '... [LINE WIDTH TRUNCATED]'
         );
       }
