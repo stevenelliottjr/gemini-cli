@@ -437,10 +437,37 @@ class GrepToolInvocation extends BaseToolInvocation<
 
           const relativeFilePath = path.relative(basePath, absoluteFilePath);
 
+          let lineText = match.lines.text.trimEnd();
+          const MAX_LINE_LENGTH = 500;
+
+          if (lineText.length > MAX_LINE_LENGTH) {
+            if (match.submatches && match.submatches.length > 0) {
+              const submatch = match.submatches[0];
+              const matchCenter = Math.floor(
+                (submatch.start + submatch.end) / 2,
+              );
+              const halfLength = Math.floor(MAX_LINE_LENGTH / 2);
+              let start = Math.max(0, matchCenter - halfLength);
+              let end = start + MAX_LINE_LENGTH;
+
+              if (end > lineText.length) {
+                end = lineText.length;
+                start = Math.max(0, end - MAX_LINE_LENGTH);
+              }
+
+              const prefix = start > 0 ? '... ' : '';
+              const suffix = end < lineText.length ? ' ...' : '';
+              lineText = prefix + lineText.substring(start, end) + suffix;
+            } else {
+              lineText =
+                lineText.substring(0, MAX_LINE_LENGTH) + '... (truncated)';
+            }
+          }
+
           return {
             filePath: relativeFilePath || path.basename(absoluteFilePath),
             lineNumber: match.line_number,
-            line: match.lines.text.trimEnd(),
+            line: lineText,
           };
         }
       }

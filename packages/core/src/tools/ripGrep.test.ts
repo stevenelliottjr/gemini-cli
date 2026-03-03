@@ -677,6 +677,40 @@ describe('RipGrepTool', () => {
       expect(result.llmContent).toContain('const foo = "bar";');
     });
 
+    it('should truncate extremely long lines to prevent token limit errors', async () => {
+      // Create a 20,000 character long line
+      const longPrefix = 'A'.repeat(10000);
+      const longSuffix = 'B'.repeat(10000);
+      const longLine = `${longPrefix} match ${longSuffix}\n`;
+
+      mockSpawn.mockImplementationOnce(
+        createMockSpawn({
+          outputData:
+            JSON.stringify({
+              type: 'match',
+              data: {
+                path: { text: 'longFile.txt' },
+                line_number: 1,
+                lines: { text: longLine },
+                submatches: [
+                  { match: { text: 'match' }, start: 10001, end: 10006 },
+                ],
+              },
+            }) + '\n',
+          exitCode: 0,
+        }),
+      );
+
+      const params: RipGrepToolParams = { pattern: 'match' };
+      const invocation = grepTool.build(params);
+      const result = await invocation.execute(abortSignal);
+
+      expect(result.llmContent).toContain('longFile.txt');
+      expect(result.llmContent.length).toBeLessThan(1000); // Should be severely truncated
+      // Ideally it still contains the match
+      expect(result.llmContent).toContain('match');
+    });
+
     it('should be case-insensitive by default (JS fallback)', async () => {
       // Setup specific mock for this test - case insensitive search for 'HELLO'
       mockSpawn.mockImplementationOnce(
