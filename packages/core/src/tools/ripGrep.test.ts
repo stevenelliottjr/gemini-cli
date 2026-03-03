@@ -706,9 +706,9 @@ describe('RipGrepTool', () => {
       const result = await invocation.execute(abortSignal);
 
       expect(result.llmContent).toContain('longFile.txt');
-      expect(result.llmContent.length).toBeLessThan(1000); // Should be severely truncated
-      // Ideally it still contains the match
+      expect(result.llmContent).toContain('[Truncated: showing characters');
       expect(result.llmContent).toContain('match');
+      expect(result.llmContent).toContain('of 20007');
     });
 
     it('should be case-insensitive by default (JS fallback)', async () => {
